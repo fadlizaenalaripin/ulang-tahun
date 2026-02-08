@@ -85,8 +85,11 @@
             border-radius: 50%;
             filter: blur(80px);
             opacity: 0.6;
-            animation: morph 15s ease-in-out infinite;
+            animation: morph 25s ease-in-out infinite;
             pointer-events: none;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            transform: translateZ(0);
         }
 
         .blob-1 {
@@ -121,6 +124,14 @@
         }
 
         @media (max-width: 640px) {
+            .blob {
+                filter: blur(40px);
+                opacity: 0.4;
+                animation: none !important;
+                /* Disable morph on mobile for stability */
+                border-radius: 50% !important;
+            }
+
             .blob-1 {
                 width: 250px;
                 height: 250px;
@@ -170,9 +181,17 @@
         .glass-card {
             background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             max-width: 100%;
+        }
+
+        @media (max-width: 640px) {
+            .glass-card {
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
         }
 
         /* Floating Elements */
@@ -247,6 +266,7 @@
             transform-style: preserve-3d;
             transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             border: 1px solid rgba(255, 255, 255, 0.1);
+            will-change: transform;
         }
 
         .beauty-card:hover {
@@ -1567,6 +1587,9 @@
             const container = document.getElementById('music-hearts');
             const hearts = ['💙', '✨', '🎵', '💖'];
 
+            const isMobile = window.innerWidth <= 640;
+            const interval = isMobile ? 800 : 400;
+
             setInterval(() => {
                 if (!document.getElementById('music-overlay').classList.contains('active')) return;
 
@@ -1575,10 +1598,11 @@
                 heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
                 heart.style.left = Math.random() * 100 + 'vw';
                 heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.willChange = 'transform, opacity';
                 container.appendChild(heart);
 
                 setTimeout(() => heart.remove(), 4000);
-            }, 400);
+            }, interval);
         }
 
         function startMusicAndEnter() {
@@ -1630,7 +1654,8 @@
         canvas.height = window.innerHeight;
 
         const particles = [];
-        const particleCount = 50;
+        const isMobile = window.innerWidth <= 640;
+        const particleCount = isMobile ? 20 : 50;
 
         class Particle {
             constructor() {
